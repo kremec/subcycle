@@ -23,6 +23,7 @@ export const AppRoot: FC = () => {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Stack
         screenOptions={{
+          animation: "none",
           headerShown: false,
           orientation: "portrait",
           statusBarStyle: themeName === "dark" ? "light" : "dark",
