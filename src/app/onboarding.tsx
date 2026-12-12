@@ -12,7 +12,7 @@ const OnboardingRoute: FC = () => {
 
   const handleContinue = () => {
     updateSettings({ onboarded: true });
-    // Replace in the same commit so the guard doesn't show a blank screen first.
+    // Queued navigation leaves a blank frame when the guard changes.
     navigation.dispatchSync(StackActions.replace("index"));
   };
 
