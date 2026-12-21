@@ -45,65 +45,65 @@ enum ReminderScheduler {
       payload: ["count": schedules.count]
     )
     let center = UNUserNotificationCenter.current()
-    center.getNotificationSettings { settings in
-      if let existing = UserDefaults.standard.array(forKey: pillSchedulesKey) as? [String] {
-        center.removePendingNotificationRequests(withIdentifiers: existing)
-      }
+    if let existing = UserDefaults.standard.array(forKey: pillSchedulesKey) as? [String] {
+      center.removePendingNotificationRequests(withIdentifiers: existing)
+    }
 
-      let identifiers = schedules.map { $0.id }
-      UserDefaults.standard.set(identifiers, forKey: pillSchedulesKey)
+    let identifiers = schedules.map { $0.id }
+    UserDefaults.standard.set(identifiers, forKey: pillSchedulesKey)
 
-      let dispatchGroup = DispatchGroup()
-      var schedulingError: Error?
-      let errorLock = NSLock()
+    let dispatchGroup = DispatchGroup()
+    var schedulingError: Error?
+    let errorLock = NSLock()
 
-      schedules.forEach { schedule in
-        var components = DateComponents()
-        components.hour = schedule.hour
-        components.minute = schedule.minute
+    schedules.forEach { schedule in
+      var components = DateComponents()
+      components.hour = schedule.hour
+      components.minute = schedule.minute
 
-        let content = UNMutableNotificationContent()
-        content.title = "subcycle"
-        content.body = NSLocalizedString("subcycle_pill_body", comment: "Pill reminder body")
-        content.categoryIdentifier = pillCategoryIdentifier
-        self.configurePillNotificationContent(content, settings: settings)
+      let content = UNMutableNotificationContent()
+      content.title = "subcycle"
+      content.body = NSLocalizedString("subcycle_pill_body", comment: "Pill reminder body")
+      content.categoryIdentifier = pillCategoryIdentifier
+      content.sound = .default
+      content.interruptionLevel = .timeSensitive
+      content.relevanceScore = 1
 
-        let request = UNNotificationRequest(
-          identifier: schedule.id,
-          content: content,
-          trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-        )
+      let request = UNNotificationRequest(
+        identifier: schedule.id,
+        content: content,
+        trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+      )
 
-        dispatchGroup.enter()
-        center.add(request) { error in
-          errorLock.lock()
-          if schedulingError == nil {
-            schedulingError = error
-          }
-          errorLock.unlock()
-          if let error {
-            LocalLog.append(
-              level: "error",
-              category: "ios.scheduler",
-              event: "pill-schedule-failed",
-              payload: [
-                "name": String(describing: type(of: error)),
-                "message": error.localizedDescription
-              ]
-            )
-          }
-          dispatchGroup.leave()
+      dispatchGroup.enter()
+      center.add(request) { error in
+        errorLock.lock()
+        if schedulingError == nil {
+          schedulingError = error
         }
-      }
-
-      dispatchGroup.notify(queue: .main) {
-        if let schedulingError {
-          promise.reject(schedulingError)
-          return
+        errorLock.unlock()
+        if let error {
+          LocalLog.append(
+            level: "error",
+            category: "ios.scheduler",
+            event: "pill-schedule-failed",
+            payload: [
+              "name": String(describing: type(of: error)),
+              "message": error.localizedDescription
+            ]
+          )
         }
-
-        promise.resolve()
+        dispatchGroup.leave()
       }
+    }
+
+    dispatchGroup.notify(queue: .main) {
+      if let schedulingError {
+        promise.reject(schedulingError)
+        return
+      }
+
+      promise.resolve()
     }
   }
 
@@ -182,26 +182,6 @@ enum ReminderScheduler {
         return
       }
       promise.resolve()
-    }
-  }
-
-  private static func configurePillNotificationContent(
-    _ content: UNMutableNotificationContent,
-    settings: UNNotificationSettings
-  ) {
-    if settings.criticalAlertSetting == .enabled {
-      content.sound = .defaultCritical
-      if #available(iOS 15.0, *) {
-        content.interruptionLevel = .critical
-        content.relevanceScore = 1
-      }
-      return
-    }
-
-    content.sound = .default
-    if #available(iOS 15.0, *) {
-      content.interruptionLevel = .timeSensitive
-      content.relevanceScore = 1
     }
   }
 }

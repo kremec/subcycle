@@ -31,26 +31,13 @@ public class SubcycleRemindersModule: Module {
       try AppStorage.backupsDirectory().absoluteString
     }
 
-    AsyncFunction("getPermissionsStatus") { (promise: Promise) in
-      UNUserNotificationCenter.current().getNotificationSettings { settings in
-        promise.resolve(self.permissionStatusPayload(settings))
-      }
+    AsyncFunction("getPermissionsStatus") { () async -> [String: Bool] in
+      await self.permissionStatusPayload()
     }
 
-    AsyncFunction("requestPermissions") { (promise: Promise) in
-      let center = UNUserNotificationCenter.current()
-      center.requestAuthorization(options: [.alert, .badge, .sound]) { _, error in
-        if let error {
-          promise.reject(error)
-          return
-        }
-
-        center.requestAuthorization(options: [.criticalAlert]) { _, _ in
-          center.getNotificationSettings { settings in
-            promise.resolve(self.permissionStatusPayload(settings))
-          }
-        }
-      }
+    AsyncFunction("requestPermissions") { () async throws -> [String: Bool] in
+      try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+      return await self.permissionStatusPayload()
     }
 
     AsyncFunction("getExactAlarmStatus") {
@@ -80,16 +67,11 @@ public class SubcycleRemindersModule: Module {
     }
   }
 
-  private func permissionStatusPayload(_ settings: UNNotificationSettings) -> [String: Any] {
-    var payload: [String: Any] = [
+  private func permissionStatusPayload() async -> [String: Bool] {
+    let settings = await UNUserNotificationCenter.current().notificationSettings()
+    return [
       "granted": settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional,
-      "criticalAlertsEnabled": settings.criticalAlertSetting == .enabled
+      "timeSensitiveEnabled": settings.timeSensitiveSetting == .enabled
     ]
-
-    if #available(iOS 15.0, *) {
-      payload["timeSensitiveEnabled"] = settings.timeSensitiveSetting == .enabled
-    }
-
-    return payload
   }
 }

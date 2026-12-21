@@ -15,7 +15,6 @@ export type MenstruationNotificationSchedule = {
 
 export type ReminderPermissionStatus = {
   granted: boolean;
-  criticalAlertsEnabled?: boolean;
   timeSensitiveEnabled?: boolean;
 };
 

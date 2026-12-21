@@ -24,12 +24,11 @@ export default {
   ios: {
     bundleIdentifier: appId,
     entitlements: {
-      "com.apple.developer.usernotifications.critical-alerts": true,
       "com.apple.developer.usernotifications.time-sensitive": true,
     },
     infoPlist: {
       NSUserNotificationUsageDescription:
-        "subcycle uses notifications for pill/medication critical reminders and menstruation cycle reminders.",
+        "subcycle uses notifications for pill and period reminders.",
     },
   },
   android: {

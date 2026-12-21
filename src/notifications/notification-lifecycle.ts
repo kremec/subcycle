@@ -11,6 +11,7 @@ import {
 import { getMenstruationPredictions } from "@/domain/cycle-predictions";
 import { logError } from "@/logging/logger";
 import { buildMenstruationSchedules } from "@/notifications/build-menstruation-schedules";
+import { ensureReminderPermissions } from "@/notifications/ensure-reminder-permissions";
 import { useSettingsStore } from "@/stores/settings-store";
 
 import NativeReminders from "@modules/subcycle-reminders";
@@ -21,16 +22,27 @@ let synchronization = Promise.resolve();
 async function syncSchedules(): Promise<void> {
   try {
     const { settings } = useSettingsStore.getState();
-    const pillSchedules = settings.pillNotificationsEnabled
-      ? [...settings.pillNotificationTimes].sort().map((time, index) => {
-          const [hour, minute] = time.split(":").map(Number);
-          return { id: `pill-${index}`, hour, minute };
-        })
+    // iOS rejects requests while the first permission prompt is still open.
+    const authorized =
+      Platform.OS !== "ios" ||
+      !(
+        settings.pillNotificationsEnabled ||
+        settings.menstruationNotificationsEnabled
+      ) ||
+      (await ensureReminderPermissions());
+    const pillSchedules =
+      authorized && settings.pillNotificationsEnabled
+        ? [...settings.pillNotificationTimes].sort().map((time, index) => {
+            const [hour, minute] = time.split(":").map(Number);
+            return { id: `pill-${index}`, hour, minute };
+          })
+        : [];
+    const menstruationSchedules = authorized
+      ? buildMenstruationSchedules(
+          settings,
+          getMenstruationPredictions(getEvents(), settings.predictionsEnabled),
+        )
       : [];
-    const menstruationSchedules = buildMenstruationSchedules(
-      settings,
-      getMenstruationPredictions(getEvents(), settings.predictionsEnabled),
-    );
 
     // Free iOS queue capacity before replacing repeating pill requests.
     if (Platform.OS === "ios") {
