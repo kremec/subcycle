@@ -31,37 +31,6 @@ public class SubcycleRemindersModule: Module {
       try AppStorage.backupsDirectory().absoluteString
     }
 
-    AsyncFunction("getPermissionsStatus") { (promise: Promise) in
-      UNUserNotificationCenter.current().getNotificationSettings { settings in
-        promise.resolve(self.permissionStatusPayload(settings))
-      }
-    }
-
-    AsyncFunction("requestPermissions") { (promise: Promise) in
-      let center = UNUserNotificationCenter.current()
-      center.requestAuthorization(options: [.alert, .badge, .sound]) { _, error in
-        if let error {
-          promise.reject(error)
-          return
-        }
-
-        center.requestAuthorization(options: [.criticalAlert]) { _, _ in
-          center.getNotificationSettings { settings in
-            promise.resolve(self.permissionStatusPayload(settings))
-          }
-        }
-      }
-    }
-
-    AsyncFunction("getExactAlarmStatus") {
-      return [
-        "available": NSNull()
-      ]
-    }
-
-    AsyncFunction("openExactAlarmSettings") {
-    }
-
     AsyncFunction("getBatteryOptimizationStatus") {
       return [
         "ignored": true
@@ -71,25 +40,8 @@ public class SubcycleRemindersModule: Module {
     AsyncFunction("openBatteryOptimizationSettings") {
     }
 
-    AsyncFunction("replacePillSchedules") { (schedules: [PillSchedule], promise: Promise) in
-      ReminderScheduler.replacePillSchedules(schedules, promise: promise)
+    AsyncFunction("replaceSchedules") { (pills: [PillSchedule], periods: [MenstruationSchedule]) async throws -> Bool in
+      try await ReminderScheduler.replaceSchedules(pills, periods)
     }
-
-    AsyncFunction("replaceMenstruationSchedules") { (schedules: [MenstruationSchedule], promise: Promise) in
-      ReminderScheduler.replaceMenstruationSchedules(schedules, promise: promise)
-    }
-  }
-
-  private func permissionStatusPayload(_ settings: UNNotificationSettings) -> [String: Any] {
-    var payload: [String: Any] = [
-      "granted": settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional,
-      "criticalAlertsEnabled": settings.criticalAlertSetting == .enabled
-    ]
-
-    if #available(iOS 15.0, *) {
-      payload["timeSensitiveEnabled"] = settings.timeSensitiveSetting == .enabled
-    }
-
-    return payload
   }
 }

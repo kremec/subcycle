@@ -8,8 +8,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
+import expo.modules.interfaces.permissions.Permissions
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.CoroutineScope
@@ -44,36 +44,27 @@ class SubcycleRemindersModule : Module() {
             Uri.fromFile(AppStorage.backupsDirectory(context)).toString()
         }.runOnQueue(moduleScope)
 
-        AsyncFunction("getPermissionsStatus") {
-            mapOf("granted" to notificationsGranted())
-        }.runOnQueue(moduleScope)
-
-        AsyncFunction("requestPermissions") {
+        AsyncFunction("requestPermissions") { promise: Promise ->
+            val permissions = appContext.permissions
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                !notificationsGranted()
+                permissions?.hasGrantedPermissions(Manifest.permission.POST_NOTIFICATIONS) != true
             ) {
-                appContext.currentActivity?.let { activity ->
-                    ActivityCompat.requestPermissions(
-                        activity,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        4812
-                    )
-                }
+                Permissions.askForPermissionsWithPermissionsManager(
+                    permissions, promise, Manifest.permission.POST_NOTIFICATIONS
+                )
+            } else {
+                promise.resolve(null)
             }
-
-            mapOf("granted" to notificationsGranted())
         }
-
-        AsyncFunction("getExactAlarmStatus") {
-            mapOf("available" to exactAlarmAvailable())
-        }.runOnQueue(moduleScope)
 
         AsyncFunction("getBatteryOptimizationStatus") {
             mapOf("ignored" to isIgnoringBatteryOptimizations())
         }.runOnQueue(moduleScope)
 
-        AsyncFunction("openExactAlarmSettings") {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        AsyncFunction("ensureExactAlarmPermission") {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+            ) {
                 val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
                     .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 openSettingsIntent(intent)
@@ -88,19 +79,15 @@ class SubcycleRemindersModule : Module() {
             }
         }
 
-        AsyncFunction("replacePillSchedules") { schedules: List<Map<String, Any?>> ->
-            val mapped = schedules.map { item ->
+        AsyncFunction("replaceSchedules") { pills: List<Map<String, Any?>>, periods: List<Map<String, Any?>> ->
+            val pillSchedules = pills.map { item ->
                 PillSchedule(
                     id = item["id"] as String,
                     hour = (item["hour"] as Number).toInt(),
                     minute = (item["minute"] as Number).toInt()
                 )
             }
-            ReminderScheduler(context).replacePillSchedules(mapped)
-        }.runOnQueue(moduleScope)
-
-        AsyncFunction("replaceMenstruationSchedules") { schedules: List<Map<String, Any?>> ->
-            val mapped = schedules.map { item ->
+            val periodSchedules = periods.map { item ->
                 MenstruationSchedule(
                     id = item["id"] as String,
                     date = item["date"] as String,
@@ -110,29 +97,11 @@ class SubcycleRemindersModule : Module() {
                     customMessage = item["customMessage"] as? String
                 )
             }
-            ReminderScheduler(context).replaceMenstruationSchedules(mapped)
+            val scheduler = ReminderScheduler(context)
+            scheduler.replacePillSchedules(pillSchedules)
+            scheduler.replaceMenstruationSchedules(periodSchedules)
+            true
         }.runOnQueue(moduleScope)
-    }
-
-    private fun notificationsGranted(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return true
-        }
-
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun exactAlarmAvailable(): Boolean? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return true
-        }
-
-        val alarmManager =
-            context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        return alarmManager.canScheduleExactAlarms()
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {

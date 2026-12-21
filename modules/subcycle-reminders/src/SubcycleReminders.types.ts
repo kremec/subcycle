@@ -13,16 +13,6 @@ export type MenstruationNotificationSchedule = {
   customMessage: string | null;
 };
 
-export type ReminderPermissionStatus = {
-  granted: boolean;
-  criticalAlertsEnabled?: boolean;
-  timeSensitiveEnabled?: boolean;
-};
-
-export type ExactAlarmStatus = {
-  available: boolean | null;
-};
-
 export type BatteryOptimizationStatus = {
   ignored: boolean;
 };
