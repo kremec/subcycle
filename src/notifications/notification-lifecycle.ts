@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { addDatabaseChangeListener } from "expo-sqlite";
 
@@ -18,6 +18,7 @@ import NativeReminders from "@modules/subcycle-reminders";
 
 // Keep native replacements ordered even if the app lifecycle restarts.
 let synchronization = Promise.resolve();
+let waitingForPermission = false;
 
 async function syncSchedules(): Promise<void> {
   try {
@@ -30,6 +31,7 @@ async function syncSchedules(): Promise<void> {
         settings.menstruationNotificationsEnabled
       ) ||
       (await ensureReminderPermissions());
+    waitingForPermission = !authorized;
     const pillSchedules =
       authorized && settings.pillNotificationsEnabled
         ? [...settings.pillNotificationTimes].sort().map((time, index) => {
@@ -80,6 +82,10 @@ export function startNotificationLifecycle(): () => void {
     }, 0);
   };
 
+  // Retry reminders blocked by iOS when the user returns from Settings.
+  const appSubscription = AppState.addEventListener("change", (state) => {
+    if (state === "active" && waitingForPermission) requestSync();
+  });
   const actionSubscription = NativeReminders.addListener(
     "reminderAction",
     (action) => {
@@ -110,6 +116,7 @@ export function startNotificationLifecycle(): () => void {
   return () => {
     active = false;
     clearTimeout(pending);
+    appSubscription.remove();
     actionSubscription.remove();
     databaseSubscription.remove();
     unsubscribeSettings();
