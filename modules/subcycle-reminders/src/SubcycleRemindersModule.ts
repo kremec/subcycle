@@ -2,26 +2,23 @@ import { NativeModule, requireNativeModule } from "expo";
 
 import type {
   BatteryOptimizationStatus,
-  ExactAlarmStatus,
   MenstruationNotificationSchedule,
   PillNotificationSchedule,
-  ReminderPermissionStatus,
   SubcycleRemindersModuleEvents,
 } from "./SubcycleReminders.types";
 
 declare class SubcycleRemindersModule extends NativeModule<SubcycleRemindersModuleEvents> {
   appendDebugLog(line: string): Promise<void>;
   getBackupDirectoryUri(): Promise<string>;
-  getPermissionsStatus(): Promise<ReminderPermissionStatus>;
-  requestPermissions(): Promise<ReminderPermissionStatus>;
-  getExactAlarmStatus(): Promise<ExactAlarmStatus>;
-  openExactAlarmSettings(): Promise<void>;
+  requestPermissions?(): Promise<void>;
+  ensureExactAlarmPermission?(): Promise<void>;
   getBatteryOptimizationStatus(): Promise<BatteryOptimizationStatus>;
   openBatteryOptimizationSettings(): Promise<void>;
-  replacePillSchedules(schedules: PillNotificationSchedule[]): Promise<void>;
-  replaceMenstruationSchedules(
-    schedules: MenstruationNotificationSchedule[],
-  ): Promise<void>;
+  /** False when notification permission blocked scheduling. */
+  replaceSchedules(
+    pills: PillNotificationSchedule[],
+    periods: MenstruationNotificationSchedule[],
+  ): Promise<boolean>;
 }
 
 // This call loads the native module object from the JSI.

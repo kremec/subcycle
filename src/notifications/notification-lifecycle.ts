@@ -1,4 +1,4 @@
-import { AppState, Platform } from "react-native";
+import { AppState } from "react-native";
 
 import { addDatabaseChangeListener } from "expo-sqlite";
 
@@ -11,7 +11,6 @@ import {
 import { getMenstruationPredictions } from "@/domain/cycle-predictions";
 import { logError } from "@/logging/logger";
 import { buildMenstruationSchedules } from "@/notifications/build-menstruation-schedules";
-import { ensureReminderPermissions } from "@/notifications/ensure-reminder-permissions";
 import { useSettingsStore } from "@/stores/settings-store";
 
 import NativeReminders from "@modules/subcycle-reminders";
@@ -23,39 +22,21 @@ let waitingForPermission = false;
 async function syncSchedules(): Promise<void> {
   try {
     const { settings } = useSettingsStore.getState();
-    // iOS rejects requests while the first permission prompt is still open.
-    const authorized =
-      Platform.OS !== "ios" ||
-      !(
-        settings.pillNotificationsEnabled ||
-        settings.menstruationNotificationsEnabled
-      ) ||
-      (await ensureReminderPermissions());
-    waitingForPermission = !authorized;
-    const pillSchedules =
-      authorized && settings.pillNotificationsEnabled
-        ? [...settings.pillNotificationTimes].sort().map((time, index) => {
-            const [hour, minute] = time.split(":").map(Number);
-            return { id: `pill-${index}`, hour, minute };
-          })
-        : [];
-    const menstruationSchedules = authorized
-      ? buildMenstruationSchedules(
-          settings,
-          getMenstruationPredictions(getEvents(), settings.predictionsEnabled),
-        )
+    const pillSchedules = settings.pillNotificationsEnabled
+      ? [...settings.pillNotificationTimes].sort().map((time, index) => {
+          const [hour, minute] = time.split(":").map(Number);
+          return { id: `pill-${index}`, hour, minute };
+        })
       : [];
-
-    // Free iOS queue capacity before replacing repeating pill requests.
-    if (Platform.OS === "ios") {
-      await NativeReminders.replaceMenstruationSchedules([]);
-    }
-    await NativeReminders.replacePillSchedules(pillSchedules);
-    await NativeReminders.replaceMenstruationSchedules(
-      Platform.OS === "ios"
-        ? menstruationSchedules.slice(0, Math.max(0, 64 - pillSchedules.length))
-        : menstruationSchedules,
+    const menstruationSchedules = buildMenstruationSchedules(
+      settings,
+      getMenstruationPredictions(getEvents(), settings.predictionsEnabled),
     );
+
+    waitingForPermission = !(await NativeReminders.replaceSchedules(
+      pillSchedules,
+      menstruationSchedules,
+    ));
   } catch (error) {
     logError("notification.lifecycle", "replace-schedules-failed", error);
   }
@@ -82,7 +63,7 @@ export function startNotificationLifecycle(): () => void {
     }, 0);
   };
 
-  // Retry reminders blocked by iOS when the user returns from Settings.
+  // Retry blocked reminders when the user returns from Settings.
   const appSubscription = AppState.addEventListener("change", (state) => {
     if (state === "active" && waitingForPermission) requestSync();
   });

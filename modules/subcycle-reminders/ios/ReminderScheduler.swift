@@ -38,150 +38,100 @@ enum ReminderScheduler {
     center.setNotificationCategories([category])
   }
 
-  static func replacePillSchedules(_ schedules: [PillSchedule], promise: Promise) {
+  static func replaceSchedules(_ pills: [PillSchedule], _ periods: [MenstruationSchedule]) async throws -> Bool {
+    let center = UNUserNotificationCenter.current()
+    let defaults = UserDefaults.standard
+    let previous = [pillSchedulesKey, menstruationSchedulesKey].flatMap {
+      defaults.stringArray(forKey: $0) ?? []
+    }
+    let hasReminders = !pills.isEmpty || !periods.isEmpty
+    if hasReminders {
+      let settings = await center.notificationSettings()
+      let granted: Bool
+      if settings.authorizationStatus == .notDetermined {
+        granted = try await center.requestAuthorization(options: [.alert, .sound])
+      } else {
+        granted = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+      }
+      if !granted {
+        center.removePendingNotificationRequests(withIdentifiers: previous)
+        return false
+      }
+    }
+
+    // Reserve the available notification slots for repeating pills first.
+    let pillRequests = pills.prefix(64).map(pillRequest)
+    let periodRequests = periods.prefix(64 - pillRequests.count).compactMap(periodRequest)
+    let requests = pillRequests + periodRequests
+    let identifiers = Set(requests.map(\.identifier))
+    center.removePendingNotificationRequests(withIdentifiers: previous.filter { !identifiers.contains($0) })
+    defaults.set(pillRequests.map(\.identifier), forKey: pillSchedulesKey)
+    defaults.set(periodRequests.map(\.identifier), forKey: menstruationSchedulesKey)
     LocalLog.append(
       category: "ios.scheduler",
-      event: "replace-pill-schedules-requested",
-      payload: ["count": schedules.count]
+      event: "replace-schedules",
+      payload: ["pills": pillRequests.count, "periods": periodRequests.count]
     )
-    let center = UNUserNotificationCenter.current()
-    if let existing = UserDefaults.standard.array(forKey: pillSchedulesKey) as? [String] {
-      center.removePendingNotificationRequests(withIdentifiers: existing)
-    }
-
-    let identifiers = schedules.map { $0.id }
-    UserDefaults.standard.set(identifiers, forKey: pillSchedulesKey)
-
-    let dispatchGroup = DispatchGroup()
-    var schedulingError: Error?
-    let errorLock = NSLock()
-
-    schedules.forEach { schedule in
-      var components = DateComponents()
-      components.hour = schedule.hour
-      components.minute = schedule.minute
-
-      let content = UNMutableNotificationContent()
-      content.title = "subcycle"
-      content.body = NSLocalizedString("subcycle_pill_body", comment: "Pill reminder body")
-      content.categoryIdentifier = pillCategoryIdentifier
-      content.sound = .default
-      content.interruptionLevel = .timeSensitive
-      content.relevanceScore = 1
-
-      let request = UNNotificationRequest(
-        identifier: schedule.id,
-        content: content,
-        trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-      )
-
-      dispatchGroup.enter()
-      center.add(request) { error in
-        errorLock.lock()
-        if schedulingError == nil {
-          schedulingError = error
-        }
-        errorLock.unlock()
-        if let error {
-          LocalLog.append(
-            level: "error",
-            category: "ios.scheduler",
-            event: "pill-schedule-failed",
-            payload: [
-              "name": String(describing: type(of: error)),
-              "message": error.localizedDescription
-            ]
-          )
-        }
-        dispatchGroup.leave()
+    var firstError: Error?
+    for request in requests {
+      do {
+        try await center.add(request)
+      } catch {
+        if firstError == nil { firstError = error }
       }
     }
-
-    dispatchGroup.notify(queue: .main) {
-      if let schedulingError {
-        promise.reject(schedulingError)
-        return
-      }
-
-      promise.resolve()
-    }
+    if let firstError { throw firstError }
+    return true
   }
 
-  static func replaceMenstruationSchedules(_ schedules: [MenstruationSchedule], promise: Promise) {
-    LocalLog.append(
-      category: "ios.scheduler",
-      event: "replace-menstruation-schedules-requested",
-      payload: ["count": schedules.count]
+  private static func pillRequest(_ schedule: PillSchedule) -> UNNotificationRequest {
+    var components = DateComponents()
+    components.hour = schedule.hour
+    components.minute = schedule.minute
+
+    let content = UNMutableNotificationContent()
+    content.title = "subcycle"
+    content.body = NSLocalizedString("subcycle_pill_body", comment: "Pill reminder body")
+    content.categoryIdentifier = pillCategoryIdentifier
+    content.sound = .default
+    content.interruptionLevel = .timeSensitive
+    content.relevanceScore = 1
+
+    return UNNotificationRequest(
+      identifier: schedule.id,
+      content: content,
+      trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
     )
-    let center = UNUserNotificationCenter.current()
-    if let existing = UserDefaults.standard.array(forKey: menstruationSchedulesKey) as? [String] {
-      center.removePendingNotificationRequests(withIdentifiers: existing)
-    }
+  }
 
-    let identifiers = schedules.map { $0.id }
-    UserDefaults.standard.set(identifiers, forKey: menstruationSchedulesKey)
+  private static func periodRequest(_ schedule: MenstruationSchedule) -> UNNotificationRequest? {
+    let date = schedule.date.split(separator: "-").compactMap { Int($0) }
+    // Noon avoids midnight DST gaps; calendar-free triggers follow the local time zone.
+    guard date.count == 3,
+      let day = Calendar(identifier: .gregorian).date(
+        from: DateComponents(year: date[0], month: date[1], day: date[2], hour: 12))
+    else { return nil }
+    var triggerComponents = Calendar.current.dateComponents([.era, .year, .month, .day], from: day)
+    triggerComponents.hour = schedule.hour
+    triggerComponents.minute = schedule.minute
 
-    let dispatchGroup = DispatchGroup()
-    var schedulingError: Error?
-    let errorLock = NSLock()
+    let daysBefore = schedule.daysBefore
+    let message = schedule.customMessage ?? (daysBefore == 0
+      ? NSLocalizedString("Menstruation coming today.", tableName: "SubcycleReminders", comment: "Menstruation reminder for today")
+      : String.localizedStringWithFormat(
+        NSLocalizedString("Menstruation coming in %ld days.", tableName: "SubcycleReminders", comment: "Menstruation reminder in days"),
+        daysBefore
+      ))
 
-    schedules.forEach { schedule in
-      let date = schedule.date.split(separator: "-").compactMap { Int($0) }
-      // Noon avoids midnight DST gaps; calendar-free triggers follow the local time zone.
-      guard date.count == 3,
-        let day = Calendar(identifier: .gregorian).date(
-          from: DateComponents(year: date[0], month: date[1], day: date[2], hour: 12))
-      else { return }
-      var triggerComponents = Calendar.current.dateComponents([.era, .year, .month, .day], from: day)
-      triggerComponents.hour = schedule.hour
-      triggerComponents.minute = schedule.minute
+    let content = UNMutableNotificationContent()
+    content.title = "subcycle"
+    content.body = message
+    content.sound = .default
 
-      let daysBefore = schedule.daysBefore
-      let message = schedule.customMessage ?? (daysBefore == 0
-        ? NSLocalizedString("Menstruation coming today.", tableName: "SubcycleReminders", comment: "Menstruation reminder for today")
-        : String.localizedStringWithFormat(
-          NSLocalizedString("Menstruation coming in %ld days.", tableName: "SubcycleReminders", comment: "Menstruation reminder in days"),
-          daysBefore
-        ))
-
-      let content = UNMutableNotificationContent()
-      content.title = "subcycle"
-      content.body = message
-      content.sound = .default
-
-      let request = UNNotificationRequest(
-        identifier: schedule.id,
-        content: content,
-        trigger: UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
-      )
-      dispatchGroup.enter()
-      center.add(request) { error in
-        errorLock.lock()
-        if schedulingError == nil {
-          schedulingError = error
-        }
-        errorLock.unlock()
-        if let error {
-          LocalLog.append(
-            level: "error",
-            category: "ios.scheduler",
-            event: "menstruation-schedule-failed",
-            payload: [
-              "name": String(describing: type(of: error)),
-              "message": error.localizedDescription
-            ]
-          )
-        }
-        dispatchGroup.leave()
-      }
-    }
-
-    dispatchGroup.notify(queue: .main) {
-      if let schedulingError {
-        promise.reject(schedulingError)
-        return
-      }
-      promise.resolve()
-    }
+    return UNNotificationRequest(
+      identifier: schedule.id,
+      content: content,
+      trigger: UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
+    )
   }
 }
