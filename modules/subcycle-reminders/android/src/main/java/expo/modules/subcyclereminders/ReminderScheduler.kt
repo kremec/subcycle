@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -314,23 +313,14 @@ class ReminderScheduler(private val context: Context) {
             )
         }
 
-        val notificationId = requestCode("menstruation-$date")
-        val title = "subcycle"
-        val layout = RemoteViews(context.packageName, R.layout.reminder_notification).apply {
-            setTextViewText(R.id.reminder_notification_title, title)
-            setTextViewText(R.id.reminder_notification_body, message)
-        }
+        val id = "menstruation-$date"
+        val notificationId = requestCode(id)
         val notificationBuilder = NotificationCompat.Builder(context, CHANNEL_MENSTRUATION)
             .setSmallIcon(R.drawable.droplet)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(layout)
-            .setCustomHeadsUpContentView(layout)
-            .setCustomBigContentView(layout)
+            .setWrappingContent(context, "subcycle", message)
             .setAutoCancel(true)
 
-        openAppPendingIntent("menstruation-$date")?.let { pendingIntent ->
+        openAppPendingIntent(id)?.let { pendingIntent ->
             notificationBuilder.setContentIntent(pendingIntent)
         }
 

@@ -37,8 +37,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
   func didReceive(_ notification: UNNotification) {
     loadViewIfNeeded()
     let content = notification.request.content
-    heading.text = content.title
-    message.text = content.userInfo["message"] as? String ?? content.body
+    // iOS may shorten the display fields. Prefer the original push or local reminder text.
+    let aps = content.userInfo["aps"] as? [String: Any]
+    let alert = aps?["alert"] as? [String: Any]
+    heading.text = alert?["title"] as? String ?? content.title
+    message.text = alert?["body"] as? String ?? content.userInfo["message"] as? String ?? content.body
+    message.isHidden = message.text?.isEmpty == true
     view.setNeedsLayout()
   }
 
