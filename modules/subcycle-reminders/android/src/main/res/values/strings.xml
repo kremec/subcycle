@@ -2,6 +2,7 @@
 <resources>
     <string name="subcycle_pill_reminders">Pill reminders</string>
     <string name="subcycle_menstruation_reminders">Menstruation reminders</string>
+    <string name="subcycle_partner_updates">Partner insight reminders</string>
     <string name="subcycle_pill_body">Don\'t forget to take your pill.</string>
     <string name="subcycle_check_pill">Check pill for today</string>
     <string name="subcycle_menstruation_today">Menstruation coming today.</string>

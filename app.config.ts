@@ -28,7 +28,7 @@ export default {
     },
     infoPlist: {
       NSUserNotificationUsageDescription:
-        "subcycle uses notifications for pill and period reminders.",
+        "subcycle uses notifications for pill reminders, period reminders and partner insight reminders.",
     },
   },
   android: {

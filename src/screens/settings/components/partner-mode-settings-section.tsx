@@ -17,6 +17,7 @@ export const PartnerModeSettingsSection: FC = () => {
       description={t("settings.partnerModeDescription")}
       right={
         <Switch
+          accessibilityLabel={t("settings.partnerMode")}
           value={partnerMode}
           onValueChange={(value) => updateSettings({ partnerMode: value })}
         />

@@ -86,8 +86,15 @@ export function getEventPeriods(
   }));
 }
 
-export function getDayInCycle(date: Date, events: Event[]): number | null {
-  const start = getPeriodHistory(events).periods.findLast(
+export function getVisibleCyclePeriods(events: Event[]): EventPeriod[] {
+  return getEventPeriods(getVisibleCycleEvents(events));
+}
+
+export function getDayInCycle(
+  date: Date,
+  periods: EventPeriod[],
+): number | null {
+  const start = periods.findLast(
     (period) => differenceInCalendarDays(date, period.start) >= 0,
   )?.start;
 

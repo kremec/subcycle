@@ -4,7 +4,7 @@ export type PillNotificationSchedule = {
   minute: number;
 };
 
-export type MenstruationNotificationSchedule = {
+export type CycleNotificationSchedule = {
   id: string;
   date: string;
   hour: number;

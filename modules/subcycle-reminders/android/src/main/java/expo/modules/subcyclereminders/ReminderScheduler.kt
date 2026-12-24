@@ -30,6 +30,7 @@ class ReminderScheduler(private val context: Context) {
 
         private const val CHANNEL_PILL = "subcycle_pill"
         private const val CHANNEL_MENSTRUATION = "subcycle_menstruation"
+        private const val CHANNEL_PARTNER = "subcycle_partner"
     }
 
     private val alarmManager =
@@ -116,9 +117,10 @@ class ReminderScheduler(private val context: Context) {
         daysBefore: Int,
         customMessage: String?
     ) = synchronized(scheduleLock) {
-        showMenstruationNotification(date, daysBefore, customMessage)
-        val remaining = ReminderStore.getMenstruationSchedules(context).filterNot { it.id == id }
-        ReminderStore.saveMenstruationSchedules(context, remaining)
+        val schedules = ReminderStore.getMenstruationSchedules(context)
+        if (schedules.none { it.id == id }) return@synchronized
+        showCycleNotification(id, date, daysBefore, customMessage)
+        ReminderStore.saveMenstruationSchedules(context, schedules.filterNot { it.id == id })
     }
 
     fun handleCheckPillAction(date: String, notificationId: Int?) {
@@ -249,10 +251,7 @@ class ReminderScheduler(private val context: Context) {
             return
         }
 
-        createChannel(
-            CHANNEL_PILL,
-            context.getString(R.string.subcycle_pill_reminders)
-        )
+        createChannel(CHANNEL_PILL, R.string.subcycle_pill_reminders)
 
         val notificationId = requestCode(schedule.id)
         val notificationBuilder = NotificationCompat.Builder(context, CHANNEL_PILL)
@@ -293,14 +292,17 @@ class ReminderScheduler(private val context: Context) {
         }
     }
 
-    private fun showMenstruationNotification(
+    private fun showCycleNotification(
+        scheduleId: String,
         date: String,
         daysBefore: Int,
         customMessage: String?
     ) {
+        val partner = scheduleId.startsWith("partner-")
+        val channel = if (partner) CHANNEL_PARTNER else CHANNEL_MENSTRUATION
         createChannel(
-            CHANNEL_MENSTRUATION,
-            context.getString(R.string.subcycle_menstruation_reminders)
+            channel,
+            if (partner) R.string.subcycle_partner_updates else R.string.subcycle_menstruation_reminders
         )
 
         val message = customMessage ?: if (daysBefore == 0) {
@@ -313,9 +315,9 @@ class ReminderScheduler(private val context: Context) {
             )
         }
 
-        val id = "menstruation-$date"
+        val id = if (partner) scheduleId else "menstruation-$date"
         val notificationId = requestCode(id)
-        val notificationBuilder = NotificationCompat.Builder(context, CHANNEL_MENSTRUATION)
+        val notificationBuilder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.droplet)
             .setWrappingContent(context, "subcycle", message)
             .setAutoCancel(true)
@@ -336,23 +338,23 @@ class ReminderScheduler(private val context: Context) {
             LocalLog.info(
                 context,
                 "android.notification",
-                "menstruation-posted"
+                if (partner) "partner-posted" else "menstruation-posted"
             )
         } else {
             LocalLog.warning(
                 context,
                 "android.notification",
-                "menstruation-blocked-no-permission"
+                if (partner) "partner-blocked-no-permission" else "menstruation-blocked-no-permission"
             )
         }
     }
 
-    private fun createChannel(id: String, name: String) {
+    private fun createChannel(id: String, nameRes: Int) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
             NotificationChannel(
                 id,
-                name,
+                context.getString(nameRes),
                 NotificationManager.IMPORTANCE_HIGH
             )
         )

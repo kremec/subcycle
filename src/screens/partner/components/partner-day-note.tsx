@@ -6,6 +6,7 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { Typography } from "@/components/ui/typography";
 import { usePartnerInsightsQuery } from "@/db/repositories/partner-insights-repository";
+import { getActivePartnerInsight } from "@/domain/partner-insight";
 import { PartnerInsightDialog } from "@/screens/partner/components/partner-insight-dialog";
 import { useTheme } from "@/theme/use-theme";
 import { dateFormatter, t } from "@/translation/use-translation";
@@ -20,9 +21,7 @@ export const PartnerDayNote: FC<PartnerDayNoteProps> = (props) => {
   const { date, dayInCycle, onPressAllNotes } = props;
   const theme = useTheme();
   const { data: insights } = usePartnerInsightsQuery();
-  const selectedInsight = insights.findLast(
-    (insight) => dayInCycle !== null && insight.dayInCycle <= dayInCycle,
-  );
+  const selectedInsight = getActivePartnerInsight(insights, dayInCycle);
   const showAllNotes = dayInCycle === null && insights.length > 0;
   let emptyDescription: string | undefined;
   if (dayInCycle === null) {

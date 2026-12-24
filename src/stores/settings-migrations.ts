@@ -34,5 +34,10 @@ export function migrateSettings(saved: unknown, version: number) {
     state.settings.predictionsEnabled = true;
   }
 
+  if (version < 4) {
+    state.settings.partnerNotificationsEnabled = false;
+    state.settings.partnerNotificationTimes = [];
+  }
+
   return state;
 }

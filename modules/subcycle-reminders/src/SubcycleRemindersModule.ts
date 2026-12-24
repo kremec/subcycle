@@ -2,7 +2,7 @@ import { NativeModule, requireNativeModule } from "expo";
 
 import type {
   BatteryOptimizationStatus,
-  MenstruationNotificationSchedule,
+  CycleNotificationSchedule,
   PillNotificationSchedule,
   SubcycleRemindersModuleEvents,
 } from "./SubcycleReminders.types";
@@ -17,7 +17,7 @@ declare class SubcycleRemindersModule extends NativeModule<SubcycleRemindersModu
   /** False when notification permission blocked scheduling. */
   replaceSchedules(
     pills: PillNotificationSchedule[],
-    periods: MenstruationNotificationSchedule[],
+    cycleReminders: CycleNotificationSchedule[],
   ): Promise<boolean>;
 }
 

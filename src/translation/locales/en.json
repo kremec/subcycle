@@ -118,6 +118,7 @@
     "reminderRuleAtTime": "{{rule}} at {{time}}",
     "partnerMode": "Partner mode",
     "partnerModeDescription": "Show insights based on day of cycle",
+    "partnerInsightReminders": "Partner insight reminders",
     "pillReminders": "Pill reminders",
     "reminderRule": {
       "zero": "On the day",
@@ -135,6 +136,7 @@
     "predictionsDescription": "Estimate upcoming periods and ovulation from your logs."
   },
   "reminders": {
+    "partnerCycleDay": "Cycle day {{day}}",
     "pillBody": "Don't forget to take your pill.",
     "checkPill": "Check pill for today",
     "menstruationBody": {

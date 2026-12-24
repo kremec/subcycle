@@ -17,6 +17,9 @@ const locales = Object.fromEntries(
         readFileSync(join(catalogDirectory, file), "utf8"),
       );
       const nativeStrings = {
+        subcycle_partner_updates:
+          messages.settings?.partnerInsightReminders ??
+          en.settings.partnerInsightReminders,
         subcycle_pill_reminders:
           messages.settings?.pillReminders ?? en.settings.pillReminders,
         subcycle_menstruation_reminders:
