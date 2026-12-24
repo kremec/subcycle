@@ -9,7 +9,7 @@ interface ListRowProps {
   description?: string;
   left?: ReactNode;
   right?: ReactNode;
-  onPress?: () => void;
+  onPress: () => void;
 }
 
 export const ListRow: FC<ListRowProps> = (props) => {
@@ -17,8 +17,7 @@ export const ListRow: FC<ListRowProps> = (props) => {
   const theme = useTheme();
 
   return (
-    <Pressable
-      onPress={onPress}
+    <View
       style={{
         flexDirection: "row",
         gap: theme.spacing.md,
@@ -26,15 +25,19 @@ export const ListRow: FC<ListRowProps> = (props) => {
       }}
     >
       {left}
-      <View style={{ flex: 1, gap: theme.spacing.xxs }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={{ flex: 1, gap: theme.spacing.xxs }}
+      >
         <Typography variant="bodyStrong">{title}</Typography>
         {description && (
           <Typography variant="bodySmall" color={theme.colors.textSecondary}>
             {description}
           </Typography>
         )}
-      </View>
+      </Pressable>
       {right}
-    </Pressable>
+    </View>
   );
 };

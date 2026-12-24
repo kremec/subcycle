@@ -3,7 +3,11 @@ import { useState } from "react";
 import { startOfMonth } from "date-fns";
 
 import { useEventsQuery } from "@/db/repositories/events-repository";
-import { getDayInCycle, getVisibleCycleEvents } from "@/domain/cycle";
+import {
+  getDayInCycle,
+  getVisibleCycleEvents,
+  getVisibleCyclePeriods,
+} from "@/domain/cycle";
 import { getAllPredictions } from "@/domain/cycle-predictions";
 import { useSettingsStore } from "@/stores/settings-store";
 
@@ -20,7 +24,7 @@ export const useCalendarState = () => {
   const visibleEvents = getVisibleCycleEvents(allEvents);
   const selectedDayInCycle = getDayInCycle(
     selectedDate,
-    getVisibleCycleEvents(
+    getVisibleCyclePeriods(
       getAllPredictions(events, predictionsEnabled, selectedDate),
     ),
   );

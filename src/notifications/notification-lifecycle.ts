@@ -8,9 +8,14 @@ import {
   getEvents,
   markPillForDate,
 } from "@/db/repositories/events-repository";
+import { getPartnerInsights } from "@/db/repositories/partner-insights-repository";
 import { getMenstruationPredictions } from "@/domain/cycle-predictions";
 import { logError } from "@/logging/logger";
 import { buildMenstruationSchedules } from "@/notifications/build-menstruation-schedules";
+import {
+  buildPartnerSchedules,
+  notificationLimit,
+} from "@/notifications/build-partner-schedules";
 import { useSettingsStore } from "@/stores/settings-store";
 
 import NativeReminders from "@modules/subcycle-reminders";
@@ -28,14 +33,30 @@ async function syncSchedules(): Promise<void> {
           return { id: `pill-${index}`, hour, minute };
         })
       : [];
-    const menstruationSchedules = buildMenstruationSchedules(
-      settings,
-      getMenstruationPredictions(getEvents(), settings.predictionsEnabled),
+    const events = getEvents();
+    const predictions = getMenstruationPredictions(
+      events,
+      settings.predictionsEnabled,
     );
+    const cycleSchedules = buildMenstruationSchedules(settings, predictions);
+    if (settings.partnerMode && settings.partnerNotificationsEnabled) {
+      // iOS takes the first remaining slots after pills. Give each kind half,
+      // letting either use any slots the other doesn't need.
+      const slots = Math.max(0, notificationLimit - pillSchedules.length);
+      cycleSchedules.splice(
+        Math.ceil(slots / 2),
+        0,
+        ...buildPartnerSchedules(
+          settings.partnerNotificationTimes,
+          [...events, ...predictions],
+          getPartnerInsights(),
+        ),
+      );
+    }
 
     waitingForPermission = !(await NativeReminders.replaceSchedules(
       pillSchedules,
-      menstruationSchedules,
+      cycleSchedules,
     ));
   } catch (error) {
     logError("notification.lifecycle", "replace-schedules-failed", error);
@@ -63,9 +84,15 @@ export function startNotificationLifecycle(): () => void {
     }, 0);
   };
 
-  // Retry blocked reminders when the user returns from Settings.
+  // Retry blocked reminders and replenish daily partner reminders.
   const appSubscription = AppState.addEventListener("change", (state) => {
-    if (state === "active" && waitingForPermission) requestSync();
+    if (state !== "active") return;
+    const { settings } = useSettingsStore.getState();
+    if (
+      waitingForPermission ||
+      (settings.partnerMode && settings.partnerNotificationsEnabled)
+    )
+      requestSync();
   });
   const actionSubscription = NativeReminders.addListener(
     "reminderAction",
@@ -77,13 +104,21 @@ export function startNotificationLifecycle(): () => void {
     },
   );
   const databaseSubscription = addDatabaseChangeListener((change) => {
-    if (change.tableName === "events") requestSync();
+    if (
+      change.tableName === "events" ||
+      change.tableName === "partner_insights"
+    )
+      requestSync();
   });
   const unsubscribeSettings = useSettingsStore.subscribe((state, previous) => {
     const current = state.settings;
     const before = previous.settings;
     if (
       current.predictionsEnabled !== before.predictionsEnabled ||
+      current.partnerMode !== before.partnerMode ||
+      current.partnerNotificationsEnabled !==
+        before.partnerNotificationsEnabled ||
+      current.partnerNotificationTimes !== before.partnerNotificationTimes ||
       current.pillNotificationsEnabled !== before.pillNotificationsEnabled ||
       current.pillNotificationTimes !== before.pillNotificationTimes ||
       current.menstruationNotificationsEnabled !==

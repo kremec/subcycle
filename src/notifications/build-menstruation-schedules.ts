@@ -5,7 +5,7 @@ import { t } from "@/translation/use-translation";
 import { type Event } from "@/types/event";
 import { type Settings } from "@/types/settings";
 
-import type { MenstruationNotificationSchedule } from "@modules/subcycle-reminders";
+import type { CycleNotificationSchedule } from "@modules/subcycle-reminders";
 
 type MenstruationReminderSettings = Pick<
   Settings,
@@ -15,7 +15,7 @@ type MenstruationReminderSettings = Pick<
 export function buildMenstruationSchedules(
   settings: MenstruationReminderSettings,
   predictedMenstruationEvents: Event[],
-): MenstruationNotificationSchedule[] {
+): CycleNotificationSchedule[] {
   if (!settings.menstruationNotificationsEnabled) {
     return [];
   }

@@ -19,7 +19,7 @@ export const useSettingsStore = create(
     {
       name: "subcycle.settings",
       storage: createJSONStorage(() => localStorage),
-      version: 3,
+      version: 4,
       migrate: migrateSettings,
     },
   ),

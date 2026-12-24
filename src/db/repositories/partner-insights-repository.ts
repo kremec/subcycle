@@ -6,17 +6,19 @@ import { partnerInsightsTable } from "@/db/schema";
 import { useLiveRows } from "@/db/use-live-rows";
 import { type PartnerInsight } from "@/types/partner-insight";
 
+export function getPartnerInsights(): PartnerInsight[] {
+  return db
+    .select()
+    .from(partnerInsightsTable)
+    .orderBy(partnerInsightsTable.dayInCycle)
+    .all();
+}
+
 export function usePartnerInsightsQuery(): {
   data: PartnerInsight[];
   error?: Error;
 } {
-  return useLiveRows("partner_insights", () =>
-    db
-      .select()
-      .from(partnerInsightsTable)
-      .orderBy(partnerInsightsTable.dayInCycle)
-      .all(),
-  );
+  return useLiveRows("partner_insights", getPartnerInsights);
 }
 
 export async function savePartnerInsight(

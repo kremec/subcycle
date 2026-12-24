@@ -20,6 +20,8 @@ export const settingsSchema = z.object({
     .array(menstruationNotificationSchema)
     .default([]),
   partnerMode: z.boolean().default(false),
+  partnerNotificationsEnabled: z.boolean().default(false),
+  partnerNotificationTimes: z.array(z.iso.time({ precision: -1 })).default([]),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
