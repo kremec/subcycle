@@ -134,11 +134,9 @@ enum ReminderScheduler {
     content.title = "subcycle"
     content.body = message
     content.sound = .default
-    if schedule.customMessage != nil {
-      content.categoryIdentifier = periodCategoryIdentifier
-      // iOS can shorten the body before passing it to the expanded view.
-      content.userInfo = ["message": message]
-    }
+    content.categoryIdentifier = periodCategoryIdentifier
+    // iOS can shorten the body before passing it to the expanded view.
+    content.userInfo = ["message": message]
 
     return UNNotificationRequest(
       identifier: schedule.id,
