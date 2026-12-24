@@ -7,9 +7,14 @@ import { Calendar as NativeCalendar } from "react-native-calendars";
 import { Typography } from "@/components/ui/typography";
 import { createCalendarMarkers } from "@/domain/calendar-markers";
 import { CalendarDay } from "@/screens/calendar/components/calendar-day";
+import { spacing, typography } from "@/theme/tokens";
 import { useTheme } from "@/theme/use-theme";
 import { monthFormatter, t } from "@/translation/use-translation";
 import { type Event } from "@/types/event";
+
+const monthTitleHeight = 44;
+export const calendarHeaderHeight =
+  monthTitleHeight + typography.caption.lineHeight + spacing.xs;
 
 interface CalendarProps {
   events: Event[];
@@ -30,9 +35,12 @@ export const Calendar: FC<CalendarProps> = (props) => {
     <View
       style={{ flex: 1, justifyContent: "flex-start" }}
       onLayout={(event) => {
-        const available = event.nativeEvent.layout.height;
+        const { height } = event.nativeEvent.layout;
         setDayHeight(
-          Math.max(32, Math.min(56, Math.floor((available - 80) / 6))),
+          Math.max(
+            32,
+            Math.min(56, Math.floor((height - calendarHeaderHeight) / 6)),
+          ),
         );
       }}
     >
@@ -61,7 +69,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
               onChangeMonth(startOfMonth(today));
             }}
             style={(state) => ({
-              minHeight: 44,
+              minHeight: monthTitleHeight,
               justifyContent: "center",
               opacity: state.pressed ? 0.6 : 1,
             })}
@@ -108,7 +116,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
               week: {
                 flexDirection: "row",
                 justifyContent: "space-around",
-                marginBottom: 4,
+                marginBottom: spacing.xs,
               },
               dayHeader: {
                 width: 32,

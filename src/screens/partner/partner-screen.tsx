@@ -1,7 +1,10 @@
 import { Fragment, type FC, useState } from "react";
 import { View } from "react-native";
 
-import { Calendar } from "@/screens/calendar/components/calendar";
+import {
+  Calendar,
+  calendarHeaderHeight,
+} from "@/screens/calendar/components/calendar";
 import { type CalendarState } from "@/screens/calendar/use-calendar-state";
 import { PartnerDayNote } from "@/screens/partner/components/partner-day-note";
 import { PartnerNotesSheet } from "@/screens/partner/components/partner-notes-sheet";
@@ -20,7 +23,11 @@ const PartnerScreen: FC<PartnerScreenProps> = (props) => {
     <Fragment>
       <View style={{ flex: 1, gap: theme.spacing.md }}>
         <View
-          style={{ flex: 3, minHeight: 6 * 32 + 80, maxHeight: 6 * 56 + 80 }}
+          style={{
+            flex: 3,
+            minHeight: 6 * 32 + calendarHeaderHeight,
+            maxHeight: 6 * 56 + calendarHeaderHeight,
+          }}
         >
           <Calendar
             events={calendar.allEvents}
