@@ -313,14 +313,14 @@ class ReminderScheduler(private val context: Context) {
             )
         }
 
-        val notificationId = requestCode("menstruation-$date")
+        val id = "menstruation-$date"
+        val notificationId = requestCode(id)
         val notificationBuilder = NotificationCompat.Builder(context, CHANNEL_MENSTRUATION)
             .setSmallIcon(R.drawable.droplet)
-            .setContentTitle("subcycle")
-            .setContentText(message)
+            .setWrappingContent(context, "subcycle", message)
             .setAutoCancel(true)
 
-        openAppPendingIntent("menstruation-$date")?.let { pendingIntent ->
+        openAppPendingIntent(id)?.let { pendingIntent ->
             notificationBuilder.setContentIntent(pendingIntent)
         }
 

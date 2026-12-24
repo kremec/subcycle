@@ -47,6 +47,15 @@ export default {
     "expo-sharing",
     ["expo-localization", { supportedLocales: Object.keys(locales) }],
     withReminderStrings,
+    [
+      "./plugins/notification-content-ios",
+      {
+        targetName: "ReminderNotificationContent",
+        bundleIdentifier: `${appId}.reminder-notification-content`,
+        displayName: "Subcycle",
+        category: "SUBCYCLE_PERIOD_REMINDER",
+      },
+    ],
     "expo-sqlite",
     [
       "expo-build-properties",
