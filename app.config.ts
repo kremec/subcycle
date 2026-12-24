@@ -47,6 +47,7 @@ export default {
     "expo-sharing",
     ["expo-localization", { supportedLocales: Object.keys(locales) }],
     withReminderStrings,
+    "./plugins/reminder-notifications-ios",
     "expo-sqlite",
     [
       "expo-build-properties",

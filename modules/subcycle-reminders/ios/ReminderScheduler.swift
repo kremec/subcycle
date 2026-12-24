@@ -20,6 +20,7 @@ enum ReminderScheduler {
   private static let pillSchedulesKey = "subcycle.pillSchedules"
   private static let menstruationSchedulesKey = "subcycle.menstruationSchedules"
   private static let pillCategoryIdentifier = "SUBCYCLE_PILL_REMINDER"
+  private static let periodCategoryIdentifier = "SUBCYCLE_PERIOD_REMINDER"
   static let pillActionIdentifier = "CHECK_PILL_ACTION"
 
   static func registerNotificationCategory() {
@@ -35,7 +36,13 @@ enum ReminderScheduler {
       intentIdentifiers: [],
       options: []
     )
-    center.setNotificationCategories([category])
+    let periodCategory = UNNotificationCategory(
+      identifier: periodCategoryIdentifier,
+      actions: [],
+      intentIdentifiers: [],
+      options: []
+    )
+    center.setNotificationCategories([category, periodCategory])
   }
 
   static func replaceSchedules(_ pills: [PillSchedule], _ periods: [MenstruationSchedule]) async throws -> Bool {
@@ -127,6 +134,11 @@ enum ReminderScheduler {
     content.title = "subcycle"
     content.body = message
     content.sound = .default
+    if schedule.customMessage != nil {
+      content.categoryIdentifier = periodCategoryIdentifier
+      // iOS can shorten the body before passing it to the expanded view.
+      content.userInfo = ["message": message]
+    }
 
     return UNNotificationRequest(
       identifier: schedule.id,
