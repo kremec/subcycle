@@ -1,11 +1,11 @@
-import { addDays, format, isLastDayOfMonth, isSameDay } from "date-fns";
+import { addDays, isLastDayOfMonth, isSameDay } from "date-fns";
 
 import { getVisibleCycleEvents } from "@/domain/cycle";
 import type { Palette } from "@/theme/palette";
 import { type CalendarMarker } from "@/types/calendar-marker";
 import { EventKind, type Event } from "@/types/event";
 
-const dateKey = (date: Date) => format(date, "yyyy-MM-dd");
+const dateKey = (date: Date) => date.toDateString();
 
 function getColor(event: Event | undefined, colors: Palette) {
   if (!event) return null;
