@@ -29,7 +29,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
     props;
   const theme = useTheme();
   const [dayHeight, setDayHeight] = useState(44);
-  const getMarker = createCalendarMarkers(events, selectedDate, theme.colors);
+  const getMarker = createCalendarMarkers(events, theme.colors);
 
   return (
     <View
@@ -94,7 +94,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
           );
           return (
             <CalendarDay
-              marker={getMarker(calendarDate)}
+              marker={getMarker(calendarDate, selectedDate)}
               height={dayHeight}
               onPress={() => onPressDate(calendarDate)}
             />
