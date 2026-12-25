@@ -1,7 +1,7 @@
 import { Fragment, type FC, useEffect, useState } from "react";
 import { AppState, View } from "react-native";
 
-import { differenceInCalendarDays, endOfDay } from "date-fns";
+import { differenceInCalendarDays } from "date-fns";
 
 import { Typography } from "@/components/ui/typography";
 import { getEventPeriods } from "@/domain/cycle";
@@ -20,7 +20,7 @@ export const CycleStatus: FC<CycleStatusProps> = (props) => {
 
   useEffect(() => {
     const refresh = () => setToday(Date.now());
-    const midnight = endOfDay(today).getTime() + 1;
+    const midnight = new Date(today).setHours(24, 0, 0, 0);
     const timer = setTimeout(refresh, midnight - Date.now());
     const app = AppState.addEventListener("change", (state) => {
       if (state === "active") refresh();
