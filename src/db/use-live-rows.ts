@@ -1,9 +1,13 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useState } from "react";
 import { AppState } from "react-native";
 
 import { addDatabaseChangeListener } from "expo-sqlite";
 
-export function useLiveRows<T>(tableName: string, query: () => T[]) {
+export function useLiveRows<T>(
+  tableName: string,
+  query: () => T[],
+  date?: Date,
+) {
   const [data, setData] = useState<T[]>([]);
   const [error, setError] = useState<Error>();
   const read = useEffectEvent(() => {
@@ -15,7 +19,7 @@ export function useLiveRows<T>(tableName: string, query: () => T[]) {
     }
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let frame: number | undefined;
     const refresh = () => {
       if (frame !== undefined) return;
@@ -30,13 +34,14 @@ export function useLiveRows<T>(tableName: string, query: () => T[]) {
     const app = AppState.addEventListener("change", (state) => {
       if (state === "active") refresh();
     });
-    refresh();
+    if (date) read();
+    else refresh();
     return () => {
       database.remove();
       app.remove();
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [tableName]);
+  }, [tableName, date]);
 
   return { data, error };
 }

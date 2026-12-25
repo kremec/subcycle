@@ -7,9 +7,12 @@ import { useLiveRows } from "@/db/use-live-rows";
 import { logInfo } from "@/logging/logger";
 import { symptomsSchema, type Symptom } from "@/types/symptom";
 
-export function useSymptomsQuery() {
-  const query = useLiveRows("symptoms", () =>
-    db.select().from(symptomsTable).orderBy(symptomsTable.date).all(),
+export function useSymptomsQuery(date: Date) {
+  const query = useLiveRows(
+    "symptoms",
+    () =>
+      db.select().from(symptomsTable).where(eq(symptomsTable.date, date)).all(),
+    date,
   );
   return { ...query, data: symptomsSchema.array().parse(query.data) };
 }

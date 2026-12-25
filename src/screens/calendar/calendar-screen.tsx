@@ -29,7 +29,7 @@ const CalendarScreen: FC<CalendarScreenProps> = (props) => {
   const { calendar } = props;
   const { events, selectedDate, selectedDayInCycle } = calendar;
   const theme = useTheme();
-  const { data: symptoms } = useSymptomsQuery();
+  const { data: symptoms } = useSymptomsQuery(selectedDate);
   const selectedEvent =
     events.find((entry) => isSameDay(entry.date, selectedDate)) ??
     eventSchema.parse({ date: selectedDate });
