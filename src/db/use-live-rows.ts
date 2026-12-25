@@ -34,6 +34,8 @@ export function useLiveRows<T>(
     const app = AppState.addEventListener("change", (state) => {
       if (state === "active") refresh();
     });
+    // Read the selected day before paint so its saved flags don't flash empty.
+    // oxlint-disable-next-line react/set-state-in-effect
     if (date) read();
     else refresh();
     return () => {
