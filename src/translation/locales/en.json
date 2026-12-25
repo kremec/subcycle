@@ -106,6 +106,7 @@
     "addReminder": "Add reminder",
     "backups": "Backups",
     "backupsDescription": "Import or export your data",
+    "contactSupport": "Contact support",
     "dailyNotifications": "Daily notifications",
     "editReminder": "Edit reminder",
     "exportData": "Export data",
@@ -118,6 +119,7 @@
     "reminderRuleAtTime": "{{rule}} at {{time}}",
     "partnerMode": "Partner mode",
     "partnerModeDescription": "Show insights based on day of cycle",
+    "privacyPolicy": "Privacy policy",
     "partnerInsightReminders": "Partner insight reminders",
     "pillReminders": "Pill reminders",
     "reminderRule": {
