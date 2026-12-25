@@ -1,4 +1,4 @@
-import { compareAsc, differenceInCalendarDays, format } from "date-fns";
+import { compareAsc, differenceInCalendarDays } from "date-fns";
 
 import { EventKind, type Event } from "@/types/event";
 
@@ -17,7 +17,7 @@ export function getVisibleCycleEvents(events: Event[]): Event[] {
   const visible = new Map<string, Event>();
   for (const event of events) {
     if (event.prediction && event.kind !== EventKind.NONE) {
-      const day = format(event.date, "yyyy-MM-dd");
+      const day = event.date.toDateString();
       if (
         event.kind === EventKind.MENSTRUATION ||
         visible.get(day)?.kind !== EventKind.MENSTRUATION
@@ -27,7 +27,7 @@ export function getVisibleCycleEvents(events: Event[]): Event[] {
   }
   for (const event of events) {
     if (!event.prediction && event.kind !== EventKind.NONE) {
-      visible.set(format(event.date, "yyyy-MM-dd"), event);
+      visible.set(event.date.toDateString(), event);
     }
   }
   return [...visible.values()].sort((left, right) =>
