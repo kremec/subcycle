@@ -20,7 +20,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "menstruation_moderate": {
           "name": "menstruation_moderate",
@@ -28,7 +28,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "menstruation_heavy": {
           "name": "menstruation_heavy",
@@ -36,7 +36,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "menstruation_spotting": {
           "name": "menstruation_spotting",
@@ -44,7 +44,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "ovulation": {
           "name": "ovulation",
@@ -52,7 +52,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "pill": {
           "name": "pill",
@@ -60,7 +60,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         }
       },
       "indexes": {},
@@ -116,7 +116,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_appetite_changes": {
           "name": "symptoms_appetite_changes",
@@ -124,7 +124,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_bloating": {
           "name": "symptoms_bloating",
@@ -132,7 +132,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_chills": {
           "name": "symptoms_chills",
@@ -140,7 +140,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_cramps": {
           "name": "symptoms_cramps",
@@ -148,7 +148,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_dry_skin": {
           "name": "symptoms_dry_skin",
@@ -156,7 +156,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_insomnia": {
           "name": "symptoms_insomnia",
@@ -164,7 +164,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "symptoms_nausea": {
           "name": "symptoms_nausea",
@@ -172,7 +172,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "discharge_watery": {
           "name": "discharge_watery",
@@ -180,7 +180,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "discharge_creamy": {
           "name": "discharge_creamy",
@@ -188,7 +188,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "discharge_sticky": {
           "name": "discharge_sticky",
@@ -196,7 +196,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "discharge_dry": {
           "name": "discharge_dry",
@@ -204,7 +204,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "sex_drive_very_low": {
           "name": "sex_drive_very_low",
@@ -212,7 +212,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "sex_drive_low": {
           "name": "sex_drive_low",
@@ -220,7 +220,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "sex_drive_high": {
           "name": "sex_drive_high",
@@ -228,7 +228,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "sex_drive_very_high": {
           "name": "sex_drive_very_high",
@@ -236,7 +236,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "exercise_running": {
           "name": "exercise_running",
@@ -244,7 +244,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "exercise_cycling": {
           "name": "exercise_cycling",
@@ -252,7 +252,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "exercise_hiking": {
           "name": "exercise_hiking",
@@ -260,7 +260,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "exercise_gym": {
           "name": "exercise_gym",
@@ -268,7 +268,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_angry": {
           "name": "mood_angry",
@@ -276,7 +276,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_happy": {
           "name": "mood_happy",
@@ -284,7 +284,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_neutral": {
           "name": "mood_neutral",
@@ -292,7 +292,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_sad": {
           "name": "mood_sad",
@@ -300,7 +300,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_annoyed": {
           "name": "mood_annoyed",
@@ -308,7 +308,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_sensitive": {
           "name": "mood_sensitive",
@@ -316,7 +316,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         },
         "mood_irritated": {
           "name": "mood_irritated",
@@ -324,7 +324,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": 0
+          "default": "0"
         }
       },
       "indexes": {},
