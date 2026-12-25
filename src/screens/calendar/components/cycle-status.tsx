@@ -4,19 +4,20 @@ import { View } from "react-native";
 import { differenceInCalendarDays } from "date-fns";
 
 import { Typography } from "@/components/ui/typography";
-import type { EventPeriod } from "@/domain/cycle";
+import { getEventPeriods } from "@/domain/cycle";
 import { useTheme } from "@/theme/use-theme";
 import { t } from "@/translation/use-translation";
+import { type Event } from "@/types/event";
 
 interface CycleStatusProps {
-  periods: EventPeriod[];
+  events: Event[];
 }
 
 export const CycleStatus: FC<CycleStatusProps> = (props) => {
-  const { periods } = props;
+  const { events } = props;
   const theme = useTheme();
   const today = new Date();
-  const period = periods.find(
+  const period = getEventPeriods(events).find(
     (entry) => differenceInCalendarDays(entry.end, today) >= 0,
   );
   const current =

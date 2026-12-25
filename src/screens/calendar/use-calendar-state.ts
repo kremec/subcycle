@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import { isSameMonth, startOfMonth } from "date-fns";
+import { startOfMonth } from "date-fns";
 
 import { useEventsQuery } from "@/db/repositories/events-repository";
-import { getDayInCycle, getVisibleCyclePeriods } from "@/domain/cycle";
+import {
+  getDayInCycle,
+  getVisibleCycleEvents,
+  getVisibleCyclePeriods,
+} from "@/domain/cycle";
 import { getAllPredictions } from "@/domain/cycle-predictions";
 import { useSettingsStore } from "@/stores/settings-store";
 
@@ -17,11 +21,15 @@ export const useCalendarState = () => {
     (state) => state.settings.predictionsEnabled,
   );
   const allEvents = getAllPredictions(events, predictionsEnabled, visibleMonth);
-  const visiblePeriods = getVisibleCyclePeriods(allEvents);
-  const selectedPeriods =
-    !predictionsEnabled || isSameMonth(selectedDate, visibleMonth)
-      ? visiblePeriods
-      : getVisibleCyclePeriods(getAllPredictions(events, true, selectedDate));
+  const visibleEvents = getVisibleCycleEvents(allEvents);
+  const selectedMonth = startOfMonth(selectedDate).getTime();
+  const selectedPeriods = useMemo(
+    () =>
+      getVisibleCyclePeriods(
+        getAllPredictions(events, predictionsEnabled, new Date(selectedMonth)),
+      ),
+    [events, predictionsEnabled, selectedMonth],
+  );
 
   return {
     events,
@@ -30,7 +38,7 @@ export const useCalendarState = () => {
     visibleMonth,
     setVisibleMonth,
     allEvents,
-    visiblePeriods,
+    visibleEvents,
     selectedDayInCycle: getDayInCycle(selectedDate, selectedPeriods),
   };
 };
