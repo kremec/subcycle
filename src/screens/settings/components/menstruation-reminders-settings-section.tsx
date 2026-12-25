@@ -26,6 +26,7 @@ type RuleTarget = { rule?: MenstruationNotification } | null;
 
 export const MenstruationRemindersSettingsSection: FC = () => {
   const theme = useTheme();
+  const title = t("settings.menstruationReminders");
   const { data: events } = useEventsQuery();
   const menstruationNotificationsEnabled = useSettingsStore(
     (state) => state.settings.menstruationNotificationsEnabled,
@@ -58,11 +59,12 @@ export const MenstruationRemindersSettingsSection: FC = () => {
     <Fragment>
       <SettingsSectionCard
         icon={IconName.ALARM}
-        title={t("settings.menstruationReminders")}
+        title={title}
         description={t("settings.notificationsBeforePredictedMenstruation")}
         right={
           showSwitch && (
             <Switch
+              accessibilityLabel={title}
               value={menstruationNotificationsEnabled}
               onValueChange={(menstruationNotificationsEnabled) => {
                 updateSettings({ menstruationNotificationsEnabled });
