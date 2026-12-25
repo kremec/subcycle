@@ -33,13 +33,19 @@ async function syncSchedules(): Promise<void> {
           return { id: `pill-${index}`, hour, minute };
         })
       : [];
-    const events = getEvents();
+    const partnerReminders =
+      settings.partnerMode && settings.partnerNotificationsEnabled;
+    const needsEvents =
+      partnerReminders ||
+      (settings.menstruationNotificationsEnabled &&
+        settings.predictionsEnabled);
+    const events = needsEvents ? getEvents() : [];
     const predictions = getMenstruationPredictions(
       events,
       settings.predictionsEnabled,
     );
     const cycleSchedules = buildMenstruationSchedules(settings, predictions);
-    if (settings.partnerMode && settings.partnerNotificationsEnabled) {
+    if (partnerReminders) {
       // iOS takes the first remaining slots after pills. Give each kind half,
       // letting either use any slots the other doesn't need.
       const slots = Math.max(0, notificationLimit - pillSchedules.length);
