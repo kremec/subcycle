@@ -18,11 +18,7 @@ function getColor(event: Event | undefined, colors: Palette) {
   return null;
 }
 
-export function createCalendarMarkers(
-  events: Event[],
-  selectedDate: Date,
-  colors: Palette,
-) {
+export function createCalendarMarkers(events: Event[], colors: Palette) {
   const actualEvents = new Map<string, Event>();
   const predictedEvents = new Map<string, Event>();
 
@@ -33,7 +29,7 @@ export function createCalendarMarkers(
     if (event.prediction) predictedEvents.set(dateKey(event.date), event);
   }
 
-  return (date: Date): CalendarMarker => {
+  return (date: Date, selectedDate: Date): CalendarMarker => {
     const key = dateKey(date);
     const actual = actualEvents.get(key);
     const prediction = (actual?.kind ?? EventKind.NONE) === EventKind.NONE;
