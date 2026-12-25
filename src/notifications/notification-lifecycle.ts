@@ -17,12 +17,50 @@ import {
   notificationLimit,
 } from "@/notifications/build-partner-schedules";
 import { useSettingsStore } from "@/stores/settings-store";
+import type { Settings } from "@/types/settings";
 
 import NativeReminders from "@modules/subcycle-reminders";
 
 // Keep native replacements ordered even if the app lifecycle restarts.
 let synchronization = Promise.resolve();
 let waitingForPermission = false;
+
+function partnerTimes(settings: Settings) {
+  return settings.partnerMode && settings.partnerNotificationsEnabled
+    ? settings.partnerNotificationTimes
+    : [];
+}
+
+function buildCycleSchedules(settings: Settings, pillCount: number) {
+  const rules =
+    settings.menstruationNotificationsEnabled && settings.predictionsEnabled
+      ? settings.menstruationNotifications
+      : [];
+  const times = partnerTimes(settings);
+  if (!rules.length && !times.length) return [];
+
+  const events = getEvents();
+  const predictions = getMenstruationPredictions(
+    events,
+    settings.predictionsEnabled,
+  );
+  const schedules = buildMenstruationSchedules(rules, predictions);
+  if (!times.length) return schedules;
+
+  // iOS takes the first remaining slots after pills. Give each kind half,
+  // letting either use any slots the other doesn't need.
+  const slots = Math.max(0, notificationLimit - pillCount);
+  schedules.splice(
+    Math.ceil(slots / 2),
+    0,
+    ...buildPartnerSchedules(
+      times,
+      [...events, ...predictions],
+      getPartnerInsights(),
+    ),
+  );
+  return schedules;
+}
 
 async function syncSchedules(): Promise<void> {
   try {
@@ -33,33 +71,7 @@ async function syncSchedules(): Promise<void> {
           return { id: `pill-${index}`, hour, minute };
         })
       : [];
-    const partnerReminders =
-      settings.partnerMode && settings.partnerNotificationsEnabled;
-    const needsEvents =
-      partnerReminders ||
-      (settings.menstruationNotificationsEnabled &&
-        settings.predictionsEnabled);
-    const events = needsEvents ? getEvents() : [];
-    const predictions = getMenstruationPredictions(
-      events,
-      settings.predictionsEnabled,
-    );
-    const cycleSchedules = buildMenstruationSchedules(settings, predictions);
-    if (partnerReminders) {
-      // iOS takes the first remaining slots after pills. Give each kind half,
-      // letting either use any slots the other doesn't need.
-      const slots = Math.max(0, notificationLimit - pillSchedules.length);
-      cycleSchedules.splice(
-        Math.ceil(slots / 2),
-        0,
-        ...buildPartnerSchedules(
-          settings.partnerNotificationTimes,
-          [...events, ...predictions],
-          getPartnerInsights(),
-        ),
-      );
-    }
-
+    const cycleSchedules = buildCycleSchedules(settings, pillSchedules.length);
     waitingForPermission = !(await NativeReminders.replaceSchedules(
       pillSchedules,
       cycleSchedules,
@@ -94,11 +106,7 @@ export function startNotificationLifecycle(): () => void {
   const appSubscription = AppState.addEventListener("change", (state) => {
     if (state !== "active") return;
     const { settings } = useSettingsStore.getState();
-    if (
-      waitingForPermission ||
-      (settings.partnerMode && settings.partnerNotificationsEnabled)
-    )
-      requestSync();
+    if (waitingForPermission || partnerTimes(settings).length) requestSync();
   });
   const actionSubscription = NativeReminders.addListener(
     "reminderAction",

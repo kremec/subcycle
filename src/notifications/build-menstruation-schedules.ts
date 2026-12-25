@@ -3,28 +3,19 @@ import { format, isFuture, parse, subDays } from "date-fns";
 import { getEventPeriods } from "@/domain/cycle";
 import { t } from "@/translation/use-translation";
 import { type Event } from "@/types/event";
-import { type Settings } from "@/types/settings";
+import { type MenstruationNotification } from "@/types/settings";
 
 import type { CycleNotificationSchedule } from "@modules/subcycle-reminders";
 
-type MenstruationReminderSettings = Pick<
-  Settings,
-  "menstruationNotifications" | "menstruationNotificationsEnabled"
->;
-
 export function buildMenstruationSchedules(
-  settings: MenstruationReminderSettings,
+  rules: MenstruationNotification[],
   predictedMenstruationEvents: Event[],
 ): CycleNotificationSchedule[] {
-  if (!settings.menstruationNotificationsEnabled) {
-    return [];
-  }
-
   const predictedStarts = getEventPeriods(predictedMenstruationEvents).map(
     (period) => period.start,
   );
 
-  return settings.menstruationNotifications
+  return rules
     .slice()
     .sort((left, right) => left.dayToMenstruation - right.dayToMenstruation)
     .flatMap((rule, index) =>
