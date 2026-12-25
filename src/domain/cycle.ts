@@ -86,10 +86,6 @@ export function getEventPeriods(
   }));
 }
 
-export function getVisibleCyclePeriods(events: Event[]): EventPeriod[] {
-  return getEventPeriods(getVisibleCycleEvents(events));
-}
-
 export function getDayInCycle(
   date: Date,
   periods: EventPeriod[],

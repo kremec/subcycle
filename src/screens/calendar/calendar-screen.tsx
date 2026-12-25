@@ -40,7 +40,7 @@ const CalendarScreen: FC<CalendarScreenProps> = (props) => {
 
   return (
     <Fragment>
-      <CycleStatus events={calendar.visibleEvents} />
+      <CycleStatus events={calendar.allEvents} />
       <View style={{ flex: 1, gap: theme.spacing.md }}>
         <View style={{ flex: 1 }}>
           <Calendar

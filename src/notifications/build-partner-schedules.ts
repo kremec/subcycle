@@ -1,6 +1,6 @@
 import { addDays, format, parse } from "date-fns";
 
-import { getDayInCycle, getVisibleCyclePeriods } from "@/domain/cycle";
+import { getDayInCycle, getEventPeriods } from "@/domain/cycle";
 import { getActivePartnerInsight } from "@/domain/partner-insight";
 import { t } from "@/translation/use-translation";
 import { type Event } from "@/types/event";
@@ -17,7 +17,7 @@ export function buildPartnerSchedules(
   insights: PartnerInsight[],
   now = new Date(),
 ): CycleNotificationSchedule[] {
-  const periods = getVisibleCyclePeriods(events);
+  const periods = getEventPeriods(events);
   if (!periods.length || !times.length) return [];
 
   const sortedTimes = [...times].sort();
