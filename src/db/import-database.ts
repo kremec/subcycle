@@ -22,6 +22,12 @@ import { symptomsSchema } from "@/types/symptom";
 
 const IMPORT_DB_NAME = "subcycle-import.db";
 
+// Even 28-column symptom rows fit within SQLite's older 999-parameter limit.
+function* batches<T>(rows: T[]) {
+  const size = 32;
+  for (let i = 0; i < rows.length; i += size) yield rows.slice(i, i + size);
+}
+
 async function pickDatabaseFile(): Promise<string | null> {
   const result = await DocumentPicker.getDocumentAsync({
     copyToCacheDirectory: true,
@@ -79,12 +85,12 @@ export function importLatestNativeDatabase(): Promise<void> {
             .delete(partnerInsightsTable)
             .where(sql`true`)
             .run();
-          for (const event of events)
-            transaction.insert(eventsTable).values(event).run();
-          for (const symptom of symptoms)
-            transaction.insert(symptomsTable).values(symptom).run();
-          for (const insight of insights)
-            transaction.insert(partnerInsightsTable).values(insight).run();
+          for (const batch of batches(events))
+            transaction.insert(eventsTable).values(batch).run();
+          for (const batch of batches(symptoms))
+            transaction.insert(symptomsTable).values(batch).run();
+          for (const batch of batches(insights))
+            transaction.insert(partnerInsightsTable).values(batch).run();
         });
         backupDatabaseAfterWrite();
         logInfo("db.import", "complete");
