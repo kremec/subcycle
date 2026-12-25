@@ -22,12 +22,6 @@ import { symptomsSchema } from "@/types/symptom";
 
 const IMPORT_DB_NAME = "subcycle-import.db";
 
-// Even 28-column symptom rows fit within SQLite's older 999-parameter limit.
-function* batches<T>(rows: T[]) {
-  const size = 32;
-  for (let i = 0; i < rows.length; i += size) yield rows.slice(i, i + size);
-}
-
 async function pickDatabaseFile(): Promise<string | null> {
   const result = await DocumentPicker.getDocumentAsync({
     copyToCacheDirectory: true,
@@ -72,25 +66,24 @@ export function importLatestNativeDatabase(): Promise<void> {
         partnerInsightSchema.array().parse(insights);
 
         db.transaction((transaction) => {
-          // A predicate prevents SQLite truncation from skipping change listeners.
-          transaction
-            .delete(eventsTable)
-            .where(sql`true`)
-            .run();
-          transaction
-            .delete(symptomsTable)
-            .where(sql`true`)
-            .run();
-          transaction
-            .delete(partnerInsightsTable)
-            .where(sql`true`)
-            .run();
-          for (const batch of batches(events))
-            transaction.insert(eventsTable).values(batch).run();
-          for (const batch of batches(symptoms))
-            transaction.insert(symptomsTable).values(batch).run();
-          for (const batch of batches(insights))
-            transaction.insert(partnerInsightsTable).values(batch).run();
+          // Keep inserts below SQLite's parameter limit, even for 28-column symptoms.
+          const size = 32;
+          for (const [table, rows] of [
+            [eventsTable, events],
+            [symptomsTable, symptoms],
+            [partnerInsightsTable, insights],
+          ] as const) {
+            // A predicate prevents SQLite truncation from skipping change listeners.
+            transaction
+              .delete(table)
+              .where(sql`true`)
+              .run();
+            for (let i = 0; i < rows.length; i += size)
+              transaction
+                .insert(table)
+                .values(rows.slice(i, i + size))
+                .run();
+          }
         });
         backupDatabaseAfterWrite();
         logInfo("db.import", "complete");
