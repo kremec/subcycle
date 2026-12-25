@@ -1,4 +1,4 @@
-import { eq, getTableColumns, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { backupDatabaseAfterWrite } from "@/db/automatic-database-backup";
 import { db } from "@/db/client";
@@ -12,22 +12,16 @@ import {
   eventSchema,
 } from "@/types/event";
 
-function eventsQuery() {
-  return db
-    .select({
-      ...getTableColumns(eventsTable),
-      prediction: sql<boolean>`0`.mapWith(Boolean),
-    })
-    .from(eventsTable)
-    .orderBy(eventsTable.date);
+function getEventRows() {
+  return db.select().from(eventsTable).orderBy(eventsTable.date).all();
 }
 
 export function getEvents(): Event[] {
-  return eventSchema.array().parse(eventsQuery().all());
+  return eventSchema.array().parse(getEventRows());
 }
 
 export function useEventsQuery() {
-  const query = useLiveRows("events", () => eventsQuery().all());
+  const query = useLiveRows("events", getEventRows);
   return { ...query, data: eventSchema.array().parse(query.data) };
 }
 
