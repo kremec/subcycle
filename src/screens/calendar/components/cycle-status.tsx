@@ -1,5 +1,5 @@
-import { Fragment, type FC } from "react";
-import { View } from "react-native";
+import { Fragment, type FC, useEffect, useState } from "react";
+import { AppState, View } from "react-native";
 
 import { differenceInCalendarDays } from "date-fns";
 
@@ -16,7 +16,21 @@ interface CycleStatusProps {
 export const CycleStatus: FC<CycleStatusProps> = (props) => {
   const { events } = props;
   const theme = useTheme();
-  const today = new Date();
+  const [today, setToday] = useState(Date.now);
+
+  useEffect(() => {
+    const refresh = () => setToday(Date.now());
+    const midnight = new Date(today).setHours(24, 0, 0, 0);
+    const timer = setTimeout(refresh, midnight - Date.now());
+    const app = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => {
+      clearTimeout(timer);
+      app.remove();
+    };
+  }, [today]);
+
   const period = getEventPeriods(events).find(
     (entry) => differenceInCalendarDays(entry.end, today) >= 0,
   );
