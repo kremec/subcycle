@@ -8,6 +8,7 @@ import { DailyRemindersSettingsSection } from "@/screens/settings/components/dai
 import { MenstruationRemindersSettingsSection } from "@/screens/settings/components/menstruation-reminders-settings-section";
 import { PartnerModeSettingsSection } from "@/screens/settings/components/partner-mode-settings-section";
 import { PredictionSettingsSection } from "@/screens/settings/components/prediction-settings-section";
+import { PrivacyAndSupport } from "@/screens/settings/components/privacy-and-support";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useTheme } from "@/theme/use-theme";
 import { t } from "@/translation/use-translation";
@@ -41,6 +42,7 @@ export const SettingsSheet: FC<SettingsSheetProps> = (props) => {
         <PartnerModeSettingsSection />
         {partnerMode && <DailyRemindersSettingsSection type="partner" />}
         <BackupsSection />
+        <PrivacyAndSupport />
       </View>
     </BottomSheet>
   );
