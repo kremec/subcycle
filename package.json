@@ -13,7 +13,7 @@
     "eas:build:local": "eas build --platform android --profile preview --local",
     "eas:build": "eas build --platform android",
     "eas:submit": "eas submit --platform android",
-    "prepare": "git config --local include.path ../.githooks/.gitconfig",
+    "prepare": "[ ! -e .git ] || git config --local --fixed-value --replace-all include.path ../.githooks/.gitconfig ../.githooks/.gitconfig",
     "analyze": "EXPO_ATLAS=true bun expo export --platform android && bunx expo-atlas .expo/atlas.jsonl"
   },
   "dependencies": {
