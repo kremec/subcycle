@@ -20,7 +20,18 @@
     "production": {
       "bun": "1.5.0",
       "autoIncrement": true,
-      "channel": "production"
+      "channel": "production",
+      "android": {
+        "env": {
+          "EAS_GRADLE_CACHE": "1"
+        }
+      },
+      "ios": {
+        "env": {
+          "USE_CCACHE": "1",
+          "EAS_USE_CACHE": "1"
+        }
+      }
     }
   },
   "submit": {
